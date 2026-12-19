@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#4f46e5" id="metaThemeColor">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="NGSL 2000">
+  <meta name="description" content="İngilizcede en sık kullanılan 2000 kelime — 20 deste, 3 turlu tekrar ve yazım testi, US sesli telaffuz.">
+  <title>NGSL 2000 — İngilizce Flashcard</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Toast Notification Banner (non-blocking) -->
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <!-- Loading Overlay -->
+    <main id="loadingView" class="view view-loading" aria-busy="true">
+      <div class="spinner" aria-hidden="true"></div>
+      <p class="loading-text">Kelime listesi yükleniyor…</p>
+    </main>
+
+    <!-- HOME VIEW -->
+    <main id="homeView" class="view view-home" hidden>
+      <header class="topbar">
+        <div class="brand">
+          <img src="./icons/icon-192.png" alt="" class="brand-logo" width="36" height="36">
+          <div>
+            <h1 class="brand-title">NGSL 2000</h1>
+            <p class="brand-sub">Günlük 1 Deste • 3 Tur</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="themeToggleBtn" class="icon-btn" aria-label="Tema değiştir" title="Tema değiştir">
+            <svg class="icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg class="icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          </button>
+          <button type="button" id="openSettingsBtn" class="icon-btn" aria-label="Ayarlar ve çevrimdışı sesler" title="Ayarlar">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <section class="hero-card" aria-label="Genel ilerleme">
+        <div class="hero-stats">
+          <div class="stat-box">
+            <span class="stat-value" id="statDecksDone">0/20</span>
+            <span class="stat-label">Deste</span>
+          </div>
+          <div class="stat-divider" aria-hidden="true"></div>
+          <div class="stat-box">
+            <span class="stat-value" id="statWordsDone">0/2000</span>
+            <span class="stat-label">Kelime</span>
+          </div>
+          <div class="stat-divider" aria-hidden="true"></div>
+          <div class="stat-box">
+            <span class="stat-value" id="statStreak">0 gün</span>
+            <span class="stat-label">Seri</span>
+          </div>
+        </div>
+        <div class="hero-progress-wrap">
+          <div class="progress-track progress-track-hero">
+            <div class="progress-fill" id="heroProgressFill" style="width: 0%"></div>
+          </div>
+        </div>
+        <button type="button" id="todayDeckBtn" class="btn btn-hero">
+          <span class="btn-hero-meta" id="todayDeckMeta">Bugünün Destesi</span>
+          <span class="btn-hero-title" id="todayDeckLabel">Deste 1 — Başla</span>
+        </button>
+      </section>
+
+      <section class="decks-section" aria-labelledby="decksHeading">
+        <div class="section-head">
+          <h2 id="decksHeading" class="section-title">20 Deste</h2>
+          <span class="section-note" id="offlineBadge">Sesler: kontrol ediliyor…</span>
+        </div>
+        <div id="deckGrid" class="deck-grid"></div>
+      </section>
+    </main>
+
+    <!-- STUDY VIEW -->
+    <main id="studyView" class="view view-study" hidden>
+      <header class="study-topbar">
+        <div class="study-topbar-row">
+          <button type="button" id="backHomeBtn" class="icon-btn" aria-label="Ana sayfaya dön">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <div class="study-heading">
+            <div class="study-title-line">
+              <span id="studyDeckTitle" class="study-deck-title">Deste 1</span>
+              <span id="repeatBadge" class="badge badge-warn" hidden>Tekrar #2</span>
+            </div>
+            <div id="studyLoopLabel" class="study-loop-label">1. Tur • TR → EN</div>
+          </div>
+          <button type="button" id="studyMenuBtn" class="icon-btn" aria-label="Deste seçenekleri">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
+          </button>
+        </div>
+        <div class="study-progress-meta">
+          <span id="masteredCountText">Doğru: 0/100</span>
+          <span id="remainingCountText">Kalan: 100</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="studyProgressFill" style="width: 0%"></div>
+        </div>
+      </header>
+
+      <!-- Recall Area (Loops 1 & 2) -->
+      <section id="recallStage" class="study-stage" hidden>
+        <div class="card-scene">
+          <div id="flashcard" class="flashcard" role="button" tabindex="0" aria-label="Kartı döndürmek için dokunun">
+            <!-- FRONT FACE -->
+            <div class="card-face card-front">
+              <div class="card-top-row">
+                <span class="pos-badge" id="frontPos">isim</span>
+                <span class="word-num" id="frontNum">#1</span>
+              </div>
+              <div class="card-center">
+                <p class="card-word" id="frontWord">—</p>
+                <button type="button" id="frontAudioBtn" class="audio-pill js-audio-btn" hidden>
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                  <span>Dinle</span>
+                </button>
+              </div>
+              <p class="card-hint" id="frontHint">İngilizcesini hatırla ve kartı döndür</p>
+            </div>
+
+            <!-- BACK FACE -->
+            <div class="card-face card-back">
+              <div class="card-top-row">
+                <span class="pos-badge pos-badge-back" id="backPos">isim</span>
+                <span class="word-num" id="backNum">#1</span>
+              </div>
+              <div class="card-center">
+                <p class="card-word card-word-answer" id="backWord">—</p>
+                <button type="button" id="backAudioBtn" class="audio-pill audio-pill-primary js-audio-btn">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                  <span>Dinle</span>
+                </button>
+                <p class="card-ref" id="backRef">—</p>
+              </div>
+              <p class="card-hint">Doğru bildin mi?</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="study-dock">
+          <button type="button" id="flipBtn" class="btn btn-primary btn-block">Döndür</button>
+          <div id="gradeRow" class="grade-row" hidden>
+            <button type="button" id="wrongBtn" class="btn btn-danger">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              <span>Yanlış</span>
+            </button>
+            <button type="button" id="correctBtn" class="btn btn-success">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Doğru</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Typing Area (Loop 3) -->
+      <section id="typingStage" class="study-stage typing-stage" hidden>
+        <div class="typing-card">
+          <div class="card-top-row">
+            <span class="pos-badge" id="typingPos">isim</span>
+            <span class="word-num" id="typingNum">#1</span>
+          </div>
+          <div class="typing-prompt">
+            <p class="typing-eyebrow">İngilizcesini yaz</p>
+            <p class="card-word" id="typingWordTr">—</p>
+          </div>
+        </div>
+
+        <form id="typingForm" class="typing-form" novalidate>
+          <label class="sr-only" for="typingInput">İngilizce kelime</label>
+          <input
+            id="typingInput"
+            class="typing-input"
+            type="text"
+            inputmode="text"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="none"
+            spellcheck="false"
+            enterkeyhint="done"
+            placeholder="İngilizcesini yazın…"
+          >
+          <button type="submit" id="checkBtn" class="btn btn-primary btn-block">Kontrol Et</button>
+        </form>
+
+        <div id="typingFeedback" class="feedback-box" aria-live="polite" hidden>
+          <div class="feedback-head">
+            <span id="feedbackTitle" class="feedback-title">Doğru!</span>
+            <button type="button" id="feedbackAudioBtn" class="audio-pill js-audio-btn">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              <span>Dinle</span>
+            </button>
+          </div>
+          <p id="feedbackWrongLine" class="feedback-wrong-line" hidden>Senin yazdığın: <del id="feedbackUserText"></del></p>
+          <div class="feedback-answer-row">
+            <span id="feedbackAnswerLabel" class="feedback-answer-label">Doğru Yazım:</span>
+            <strong id="feedbackCorrectWord" class="feedback-correct-word">—</strong>
+          </div>
+          <button type="button" id="nextAfterWrongBtn" class="btn btn-primary btn-block" hidden>Sonraki</button>
+        </div>
+      </section>
+
+      <!-- Loop Complete / Deck Complete Stage -->
+      <section id="completeStage" class="study-stage complete-stage" hidden>
+        <div class="complete-card">
+          <div class="complete-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <h2 id="completeTitle" class="complete-title">1. Tur Tamamlandı!</h2>
+          <p id="completeSubtitle" class="complete-sub">Bu destedeki 100 kelimenin tamamını doğru bildin.</p>
+          <div id="completeStats" class="complete-stats"></div>
+          <div class="complete-actions">
+            <button type="button" id="completePrimaryBtn" class="btn btn-primary btn-block">2. Tura Geç (EN → TR)</button>
+            <button type="button" id="completeSecondaryBtn" class="btn btn-ghost btn-block">Ana Sayfaya Dön</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- MODAL: Study Deck Options -->
+    <dialog id="studyMenuDialog" class="modal">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <h2 id="studyMenuTitle" class="modal-title">Deste Seçenekleri</h2>
+          <button type="button" class="icon-btn modal-close" data-close="studyMenuDialog" aria-label="Kapat">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="modal-body menu-list">
+          <p class="menu-section-label">Turu Değiştir</p>
+          <button type="button" class="menu-item" id="switchLoop1Btn">
+            <span>1. Tur • Türkçe → İngilizce</span>
+            <span class="menu-item-tag" id="menuTagLoop1"></span>
+          </button>
+          <button type="button" class="menu-item" id="switchLoop2Btn">
+            <span>2. Tur • İngilizce → Türkçe</span>
+            <span class="menu-item-tag" id="menuTagLoop2"></span>
+          </button>
+          <button type="button" class="menu-item" id="switchLoop3Btn">
+            <span>3. Tur • Yazım Testi (TR → EN)</span>
+            <span class="menu-item-tag" id="menuTagLoop3"></span>
+          </button>
+          <hr class="menu-sep">
+          <button type="button" class="menu-item" id="viewCurrentWordsBtn">
+            <span>Destedeki 100 Kelimeyi Gör</span>
+          </button>
+          <button type="button" class="menu-item" id="downloadCurrentDeckAudioBtn">
+            <span>Bu Destenin Seslerini İndir (100 kelime)</span>
+          </button>
+          <button type="button" class="menu-item menu-item-danger" id="restartCurrentLoopBtn">
+            <span>Bu Turu Baştan Başlat</span>
+          </button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- MODAL: Deck Words List -->
+    <dialog id="wordsDialog" class="modal modal-tall">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <h2 id="wordsModalTitle" class="modal-title">Deste 1 Kelimeleri</h2>
+          <button type="button" class="icon-btn modal-close" data-close="wordsDialog" aria-label="Kapat">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="words-search-wrap">
+          <input id="wordsSearchInput" type="search" class="search-input" placeholder="Kelime veya Türkçe anlam ara…">
+        </div>
+        <div id="wordsListContainer" class="modal-body words-list"></div>
+      </div>
+    </dialog>
+
+    <!-- MODAL: Settings & Offline Audio -->
+    <dialog id="settingsDialog" class="modal">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <h2 class="modal-title">Ayarlar ve Çevrimdışı</h2>
+          <button type="button" class="icon-btn modal-close" data-close="settingsDialog" aria-label="Kapat">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="modal-body settings-body">
+          <div class="settings-group">
+            <h3 class="settings-label">Çevrimdışı Ses Dosyaları (US)</h3>
+            <p class="settings-desc">Sesler yalnızca hoparlöre bastığınızda çalar. İnternetsiz kullanım için telefonunuza kaydedin.</p>
+            <div class="offline-status-row">
+              <span id="cachedAudioCountText">0 / 2000 ses çevrimdışı hazır</span>
+            </div>
+            <div id="audioDownloadProgressWrap" class="download-progress-wrap" hidden>
+              <div class="progress-track">
+                <div class="progress-fill" id="audioDownloadFill" style="width: 0%"></div>
+              </div>
+              <span id="audioDownloadLabel" class="download-label">İndiriliyor…</span>
+            </div>
+            <div class="settings-btn-stack">
+              <button type="button" id="downloadSuggestedDeckBtn" class="btn btn-secondary btn-block">Aktif Destenin Seslerini İndir (100)</button>
+              <button type="button" id="downloadAllAudioBtn" class="btn btn-primary btn-block">Tüm 2000 Ses Dosyasını İndir</button>
+            </div>
+          </div>
+
+          <hr class="menu-sep">
+
+          <div class="settings-group">
+            <label class="toggle-row" for="shuffleToggle">
+              <div>
+                <div class="toggle-title">Kartları Karıştır</div>
+                <div class="settings-desc">Yeni tur başlatırken kelimeleri rastgele sırala</div>
+              </div>
+              <input id="shuffleToggle" type="checkbox" class="toggle-input">
+            </label>
+          </div>
+
+          <div class="settings-group">
+            <h3 class="settings-label">Görünüm Teması</h3>
+            <div class="segmented" role="group" aria-label="Tema seçimi">
+              <button type="button" class="seg-btn" data-theme-choice="system">Sistem</button>
+              <button type="button" class="seg-btn" data-theme-choice="light">Açık</button>
+              <button type="button" class="seg-btn" data-theme-choice="dark">Koyu</button>
+            </div>
+          </div>
+
+          <hr class="menu-sep">
+
+          <div class="settings-group">
+            <h3 class="settings-label">Yedekleme</h3>
+            <div class="settings-btn-row">
+              <button type="button" id="exportBackupBtn" class="btn btn-secondary">Dışa Aktar</button>
+              <label class="btn btn-secondary file-btn">
+                İçe Aktar
+                <input id="importBackupInput" type="file" accept=".json,application/json" hidden>
+              </label>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <button type="button" id="resetAllBtn" class="btn btn-danger-outline btn-block">Tüm İlerlemeyi Sıfırla</button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
